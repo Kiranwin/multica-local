@@ -4,6 +4,13 @@ Multica Local 的上游基线固定在 `225664c0`（`local-v1`），后续在 `d
 
 macOS Apple Silicon 打包命令为 `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`，产物位于 `apps/desktop/dist/local/`。首次启动前退出 Multica，本地版会一次性复制项目数据和桌面配置，保留原始数据，并要求重新登录。
 
+仓库同时镜像到 [Kiranwin/multica-local](https://github.com/Kiranwin/multica-local)，推送 `v*-local.*` 标签后由两个工作流自动构建：
+
+- `Multica Local Desktop Build` 构建 macOS（Intel 与 Apple Silicon）、Windows 和 Linux 安装包，并上传到该标签的 GitHub Release。
+- `Multica Local Docker Images` 发布 `ghcr.io/kiranwin/multica-local-backend`、`-web` 和 `-collab`，覆盖 `linux/amd64` 与 `linux/arm64`。
+
+在 `.env` 中设置 `MULTICA_BACKEND_IMAGE`、`MULTICA_WEB_IMAGE`、`MULTICA_COLLAB_IMAGE` 和 `MULTICA_IMAGE_TAG` 即可让自托管栈使用这些镜像；也可以在 **Actions → Run workflow** 手动触发构建。
+
 <div align="center">
 
 <picture>

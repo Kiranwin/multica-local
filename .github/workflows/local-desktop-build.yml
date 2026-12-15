@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# Re-pushing a tag can enqueue several runs for the same ref. Serialize them so
+# the release job never uploads assets from a superseded build.
+concurrency:
+  group: local-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   desktop:
     strategy:
@@ -63,3 +69,42 @@ jobs:
           name: multica-local-${{ matrix.target }}-${{ github.ref_name }}
           path: apps/desktop/dist/local
           if-no-files-found: error
+
+  release:
+    needs: desktop
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      # Per-arch builds land in dist/local/<platform>-<arch>/, so collect the
+      # installers into one flat directory before handing them to `gh release
+      # upload`, which does not recurse into directories.
+      - name: Collect installers
+        run: |
+          mkdir -p release
+          find dist -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \
+            -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) \
+            -exec cp {} release/ \;
+          ls -lh release
+
+      # The installers are unsigned: macOS builds are ad-hoc signed and not
+      # notarized, so the release notes say so instead of implying a verified
+      # Developer ID build.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" \
+              --notes "Unsigned Multica Local build. macOS installers are ad-hoc signed and not notarized."
+          fi
+          gh release upload "$TAG" release/* --clobber

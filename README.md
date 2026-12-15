@@ -4,6 +4,13 @@ Multica Local freezes upstream at `225664c0` (`local-v1`). Further changes are m
 
 Build a macOS Apple Silicon package with `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`. Artifacts are written to `apps/desktop/dist/local/`. On first launch, close Multica. The local app imports project data and desktop settings once, retaining the originals, and requires a new sign-in.
 
+This repository is mirrored at [Kiranwin/multica-local](https://github.com/Kiranwin/multica-local), where two workflows build release artifacts from `v*-local.*` tags:
+
+- `Multica Local Desktop Build` packages the macOS (Intel + Apple Silicon), Windows and Linux installers and attaches them to the tag's GitHub Release.
+- `Multica Local Docker Images` publishes `ghcr.io/kiranwin/multica-local-backend`, `-web` and `-collab` for `linux/amd64` and `linux/arm64`.
+
+Point the self-host stack at those images with `MULTICA_BACKEND_IMAGE`, `MULTICA_WEB_IMAGE`, `MULTICA_COLLAB_IMAGE` and `MULTICA_IMAGE_TAG` in `.env`, or run a build manually from **Actions → Run workflow**.
+
 <div align="center">
 
 <picture>
