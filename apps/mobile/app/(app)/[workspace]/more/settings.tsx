@@ -39,7 +39,6 @@ const LANGUAGE_OPTIONS: LocalePreference[] = [
   "system",
   "en",
   "zh-Hans",
-  "zh-Hant",
 ];
 
 function initialsOf(name: string | undefined): string {
@@ -73,7 +72,6 @@ export default function SettingsPage() {
     system: t("language.system"),
     en: t("language.english"),
     "zh-Hans": t("language.chinese_simplified"),
-    "zh-Hant": t("language.chinese_traditional"),
   };
 
   const onSwitch = async (ws: Workspace) => {

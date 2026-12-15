@@ -90,7 +90,7 @@ describe("site map", () => {
     expect(trust?.links.map((link) => link.href)).toEqual(["/licensing", "/privacy", "/terms"]);
   });
 
-  it.each(["/docs", "/docs/zh", "/docs/ja"])("links documentation to the %s docs", (docsHref) => {
+  it.each(["/docs", "/docs/zh"])("links documentation to the %s docs", (docsHref) => {
     const footerDocs = buildFooterGroups(docsHref, nav)
       .flatMap((group) => group.links)
       .find((link) => link.label === "Documentation");

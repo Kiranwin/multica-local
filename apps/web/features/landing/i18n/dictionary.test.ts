@@ -4,20 +4,16 @@ import { HERO_CARD_IDS } from "../site/demo/hero-demo";
 import { createLandingDict } from "./dictionary";
 
 describe("createLandingDict", () => {
-  it("reuses the English copy for locales without their own dictionary", () => {
-    expect(createLandingDict("fr")).toEqual(createLandingDict("en"));
-  });
-
   it("serves translated copy for locales with a dictionary", () => {
     const en = createLandingDict("en");
-    for (const locale of ["zh-Hans", "ja", "ko"] as const) {
+    for (const locale of ["zh-Hans"] as const) {
       expect(createLandingDict(locale).faq.headline).not.toBe(en.faq.headline);
     }
   });
 
   it("translates the home page and site chrome instead of inheriting English", () => {
     const en = createLandingDict("en");
-    for (const locale of ["zh-Hans", "ja", "ko"] as const) {
+    for (const locale of ["zh-Hans"] as const) {
       const t = createLandingDict(locale);
       expect(t.home.hero.headline).not.toBe(en.home.hero.headline);
       expect(t.home.hero.lead).not.toBe(en.home.hero.lead);
@@ -31,7 +27,7 @@ describe("createLandingDict", () => {
 
   it("gives every locale the same mockup copy as English, with a title for every hero card", () => {
     const en = createLandingDict("en");
-    for (const locale of ["en", "zh-Hans", "ja", "ko"] as const) {
+    for (const locale of ["en", "zh-Hans"] as const) {
       const t = createLandingDict(locale);
       expect(shape(t.demo)).toEqual(shape(en.demo));
       for (const key of ["ship", "triage", "checks"] as const) {
@@ -48,7 +44,7 @@ describe("createLandingDict", () => {
     const en = createLandingDict("en");
     const marks = (t: ReturnType<typeof createLandingDict>) =>
       t.pricing.compare.groups.map((group) => group.rows.map((row) => row.cells.map((cell) => typeof cell === "boolean" ? cell : "value")));
-    for (const locale of ["zh-Hans", "ja", "ko"] as const) {
+    for (const locale of ["zh-Hans"] as const) {
       const t = createLandingDict(locale);
       expect(shape(t.pricing)).toEqual(shape(en.pricing));
       expect(marks(t)).toEqual(marks(en));
@@ -59,7 +55,7 @@ describe("createLandingDict", () => {
 
   it("translates every page's title and share card", () => {
     const en = createLandingDict("en");
-    for (const locale of ["zh-Hans", "ja", "ko"] as const) {
+    for (const locale of ["zh-Hans"] as const) {
       const meta = createLandingDict(locale).meta;
       for (const [page, copy] of Object.entries(meta)) {
         const english = en.meta[page as keyof typeof meta];

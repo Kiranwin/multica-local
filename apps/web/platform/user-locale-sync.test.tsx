@@ -40,8 +40,6 @@ describe("useUserLocaleSyncEnabled", () => {
     "/zh/changelog/",
     "/zh",
     "/zh/",
-    "/ja/about",
-    "/ko/download",
     "/zh/usecases/auto-data-analysis",
   ])("disables locale synchronization on localized marketing route %s", (pathname) => {
     route.pathname = pathname;

@@ -9,8 +9,7 @@ import { TestApiClient } from "./fixtures";
 // tab label cut down to its first letter at the panel's default width. At
 // that width, in every language and with any tab open, no tab label may
 // truncate and no tab may run under the header's actions (filter, ⋯).
-// Narrower widths are not covered: there Spanish and French still truncate
-// the open tab.
+// Narrower widths are not covered.
 const DEFAULT_SIDEBAR_WIDTH = 280;
 const TABS = ["inbox", "snoozed", "archived"] as const;
 // The counts take room beside the labels; an empty inbox would hide them.

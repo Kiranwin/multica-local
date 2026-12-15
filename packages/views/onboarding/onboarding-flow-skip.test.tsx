@@ -11,13 +11,13 @@ import { I18nProvider } from "@multica/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enOnboarding from "../locales/en/onboarding.json";
 import enWorkspace from "../locales/en/workspace.json";
-import ruCommon from "../locales/ru/common.json";
-import ruOnboarding from "../locales/ru/onboarding.json";
-import ruWorkspace from "../locales/ru/workspace.json";
+import zhCommon from "../locales/zh-Hans/common.json";
+import zhOnboarding from "../locales/zh-Hans/onboarding.json";
+import zhWorkspace from "../locales/zh-Hans/workspace.json";
 
 const TEST_RESOURCES = {
   en: { common: enCommon, onboarding: enOnboarding, workspace: enWorkspace },
-  ru: { common: ruCommon, onboarding: ruOnboarding, workspace: ruWorkspace },
+  "zh-Hans": { common: zhCommon, onboarding: zhOnboarding, workspace: zhWorkspace },
 };
 
 const { mockCreateIssue, mockCompleteOnboarding, mockToastError } = vi.hoisted(
@@ -92,7 +92,7 @@ vi.mock("./steps/step-runtime-connect", () => ({
 
 import { OnboardingFlow } from "./onboarding-flow";
 
-function renderAtRuntimeStep(locale: "en" | "ru" = "en") {
+function renderAtRuntimeStep(locale: "en" | "zh-Hans" = "en") {
   const onComplete = vi.fn();
   render(
     <I18nProvider locale={locale} resources={TEST_RESOURCES}>
@@ -131,18 +131,18 @@ beforeEach(() => {
 });
 
 describe("OnboardingFlow — skipping runtime setup", () => {
-  it("creates the first-run guide in the active Russian interface language", async () => {
+  it("creates the first-run guide in the active Chinese interface language", async () => {
     mockCreateIssue.mockResolvedValueOnce({ id: "issue-guide", identifier: "NEW-2" });
     mockCompleteOnboarding.mockResolvedValueOnce(undefined);
-    const { onComplete, skip } = renderAtRuntimeStep("ru");
+    const { onComplete, skip } = renderAtRuntimeStep("zh-Hans");
 
     fireEvent.click(skip);
 
     await waitFor(() => expect(onComplete).toHaveBeenCalled());
     expect(mockCreateIssue).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "Подключите среду выполнения, чтобы начать работу с Mika",
-        description: expect.stringContaining("Добро пожаловать в Multica."),
+        title: "连接运行时，和 Mika 开始",
+        description: expect.stringContaining("欢迎来到 Multica。"),
         assignee_type: "member",
         assignee_id: "u-1",
       }),

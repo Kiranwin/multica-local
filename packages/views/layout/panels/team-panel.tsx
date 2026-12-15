@@ -271,8 +271,7 @@ function WorkingSquadRow({
         .filter((name): name is string => Boolean(name)),
     ),
   ];
-  const memberSeparator =
-    locale.startsWith("zh") || locale.startsWith("ja") ? "、" : ", ";
+  const memberSeparator = locale.startsWith("zh") ? "、" : ", ";
   const singleMember = memberNames[0] ?? null;
   const description =
     tasks.length === 1 && issue && singleMember

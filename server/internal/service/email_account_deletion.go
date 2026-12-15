@@ -97,8 +97,6 @@ func accountEmailLocale(language string) accountEmailCopy {
 	switch language {
 	case "zh-Hans":
 		return accountEmailZhHans
-	case "zh-Hant":
-		return accountEmailZhHant
 	default:
 		return accountEmailEn
 	}
@@ -243,49 +241,6 @@ var accountEmailZhHans = accountEmailCopy{
 	timeLayout:      "2006年1月2日 15:04 (UTC)",
 
 	andMore: "以及另外 %d 个",
-}
-
-var accountEmailZhHant = accountEmailCopy{
-	lang:          "zh-Hant",
-	codeSubject:   "確認永久刪除你的 Multica 帳號",
-	codePreheader: "只有在你確定要刪除帳號時才輸入這個驗證碼。刪除後無法復原。",
-	codeBadge:     "永久操作",
-	codeTitle:     "你正在永久刪除你的 Multica 帳號",
-	codeIntro:     "我們收到了刪除 Multica 帳號 <strong>%s</strong> 的請求。如確認刪除，請在 Multica 中輸入以下驗證碼：",
-	codeHint:      "驗證碼 %d 分鐘內有效。請確認無誤後再使用。",
-	codeWillTitle: "刪除帳號後：",
-	codeWill: []accountEmailPoint{
-		{Lead: "立即生效，無法撤銷。", Body: "沒有冷靜期，Multica 客服也無法復原你的帳號或隨帳號刪除的任何資料。"},
-		{Lead: "所有裝置退出登入，存取權限全部失效。", Body: "所有工作階段結束，你的個人存取權杖、CLI 登入和用你的帳號連線的執行環境都會停止運作。"},
-		{Lead: "刪除你的個人資料。", Body: "你和 AI 代理的私人對話、已連線的應用程式和個人授權、個人設定和個人檔案都會被刪除。"},
-		{Lead: "退出你所在的其他工作區。", Body: "你在其中撰寫的任務、評論和文件會保留，但作者處不再顯示你的名字。"},
-	},
-	codeWorkspacesTitle: "%d 個工作區會隨帳號一起刪除。",
-	codeWorkspacesBody:  "這些工作區只有你一個成員，裡面的所有內容都會被刪除：任務、文件、AI 代理、自動化和檔案。",
-	codeRejoin:          "之後用 %s 重新註冊，會得到一個全新的空帳號，現在的資料不會復原。",
-	codeNotYouTitle:     "不是你本人操作？",
-	codeNotYouBody:      "請不要輸入或把驗證碼告訴任何人。只要不輸入這個驗證碼，你的帳號就不會被刪除。這個請求來自一台登入了你帳號的裝置，請在你不認識的裝置上退出登入，並聯絡 <a href=\"mailto:%[1]s\" style=\"color:#b91c1c;\">%[1]s</a>。",
-	codeFooter:          "Multica 不會向你索取這個驗證碼。你收到這封郵件，是因為有人為 %s 申請了刪除帳號。",
-
-	doneSubject:      "你的 Multica 帳號已刪除",
-	donePreheader:    "你的帳號和個人資料已刪除。",
-	doneTitle:        "你的 Multica 帳號已刪除",
-	doneIntro:        "Multica 帳號 <strong>%s</strong> 已於 %s 永久刪除。",
-	doneDeletedTitle: "已刪除的內容",
-	doneDeleted: []string{
-		"你的個人檔案、登入方式、工作階段和存取權杖",
-		"你的私人對話、已連線的應用程式和個人授權",
-	},
-	doneWorkspaces:  "只有你一個成員的工作區：",
-	doneKeptTitle:   "保留的內容",
-	doneKept:        "你在共用工作區中撰寫的任務、評論和文件會留在這些工作區中，但作者處不再顯示你的名字。",
-	doneRejoin:      "歡迎隨時回來：用 %s 註冊會得到一個全新的空帳號。",
-	doneNotYouTitle: "不是你本人刪除的？",
-	doneNotYouBody:  "請立即聯絡 <a href=\"mailto:%[1]s\" style=\"color:#b91c1c;\">%[1]s</a>。",
-	doneFooter:      "這是你會收到關於這個帳號的最後一封郵件。",
-	timeLayout:      "2006年1月2日 15:04 (UTC)",
-
-	andMore: "以及另外 %d 個",
 }
 
 // Palette. Email clients ignore stylesheets, so every style is inline.

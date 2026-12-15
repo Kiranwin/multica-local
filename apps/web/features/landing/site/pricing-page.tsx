@@ -225,8 +225,7 @@ export function PricingPage() {
 
   return (
     <SitePage>
-      {/* Korean wraps between words; Chinese and Japanese must keep breaking between characters. */}
-      <div className={cn(locale === "ko" && "break-keep")}>
+      <div>
         <Container className="flex flex-col items-center pt-site-hero pb-12 text-center">
           <Eyebrow>{t.eyebrow}</Eyebrow>
           <h1 className="mt-3 max-w-[22ch] font-site-display text-site-heading text-site-ink text-balance">{t.title}</h1>

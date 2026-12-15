@@ -8,15 +8,10 @@ describe("getInstallRuntimeIssue", () => {
   it.each([
     ["en", "en"],
     ["en-US", "en"],
-    ["ru", "ru"],
-    ["ru-RU", "ru"],
     ["zh-CN", "zh"],
     ["zh-Hant", "zh"],
-    ["ko-KR", "ko"],
-    ["ja-JP", "ja"],
-    ["fr", "en"],
-    ["es", "en"],
-    ["pt-BR", "en"],
+    ["ko-KR", "en"],
+    ["ja-JP", "en"],
     ["unknown", "en"],
     [null, "en"],
     [undefined, "en"],
@@ -28,8 +23,8 @@ describe("getInstallRuntimeIssue", () => {
   });
 
   it("keeps guide translations independent from Mika's supported kickoff languages", () => {
-    expect(pickContentLang("ru")).toBe("en");
-    expect(getInstallRuntimeIssue("ru").description).toContain("Добро пожаловать в Multica.");
+    expect(pickContentLang("zh-Hans")).toBe("zh");
+    expect(getInstallRuntimeIssue("zh-Hans").description).toContain("欢迎来到 Multica。");
   });
 });
 
@@ -37,8 +32,8 @@ describe("pickContentLang", () => {
   it("uses the shared locale matcher before selecting persisted content", () => {
     expect(pickContentLang("en-US")).toBe("en");
     expect(pickContentLang("zh-Hant")).toBe("zh");
-    expect(pickContentLang("ko-KR")).toBe("ko");
-    expect(pickContentLang("ja-JP")).toBe("ja");
+    expect(pickContentLang("ko-KR")).toBe("en");
+    expect(pickContentLang("ja-JP")).toBe("en");
   });
 
   it("falls back to English for unsupported or missing languages", () => {
@@ -47,11 +42,8 @@ describe("pickContentLang", () => {
     expect(pickContentLang(undefined)).toBe("en");
   });
 
-  it("uses English authored content for the supported French UI locale", () => {
+  it("uses English authored content for unsupported UI locales", () => {
     expect(pickContentLang("fr-FR")).toBe("en");
-  });
-
-  it("uses English authored content for the supported Spanish UI locale", () => {
     expect(pickContentLang("es-ES")).toBe("en");
   });
 });

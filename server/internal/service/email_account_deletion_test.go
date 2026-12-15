@@ -40,7 +40,6 @@ func TestAccountDeletionEmailsFollowTheUsersLanguage(t *testing.T) {
 		lang, codeSubject, doneSubject string
 	}{
 		{"zh-Hans", "确认永久删除你的 Multica 账号", "你的 Multica 账号已删除"},
-		{"zh-Hant", "確認永久刪除你的 Multica 帳號", "你的 Multica 帳號已刪除"},
 		{"ja", "Confirm permanent deletion of your Multica account", "Your Multica account has been deleted"},
 		{"", "Confirm permanent deletion of your Multica account", "Your Multica account has been deleted"},
 	} {

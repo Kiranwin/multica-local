@@ -15,22 +15,11 @@ export {
   type MikaContentLang,
   type MikaOnboardingDefinition,
 } from "./mika";
-type ContentLang = "en" | "zh" | "ko" | "ja";
+type ContentLang = "en" | "zh";
 
 const CONTENT_LANG_BY_LOCALE: Record<SupportedLocale, ContentLang> = {
   en: "en",
   "zh-Hans": "zh",
-  // No Traditional Chinese variant yet; the Simplified copy is closer to
-  // readable than the English fallback.
-  "zh-Hant": "zh",
-  ko: "ko",
-  ja: "ja",
-  // Mika's onboarding content has no French, Spanish, Russian or Portuguese variant yet.
-  // Those users read the English copy rather than an untranslated placeholder.
-  fr: "en",
-  es: "en",
-  ru: "en",
-  "pt-BR": "en",
 };
 
 /**
@@ -53,16 +42,6 @@ const INSTALL_RUNTIME_ISSUE_LANG_BY_LOCALE: Record<
 > = {
   en: "en",
   "zh-Hans": "zh",
-  // No Traditional Chinese guide yet; the Simplified copy is closer to
-  // readable than the English fallback.
-  "zh-Hant": "zh",
-  ko: "ko",
-  ja: "ja",
-  ru: "ru",
-  // No French, Spanish or Portuguese guide yet; those users read English.
-  fr: "en",
-  es: "en",
-  "pt-BR": "en",
 };
 
 export function getInstallRuntimeIssue(language: string | null | undefined) {

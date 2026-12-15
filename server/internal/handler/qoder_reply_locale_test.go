@@ -31,8 +31,7 @@ func TestChatNoticeLocaleFollowsDestination(t *testing.T) {
 		missing, lookupError, reads             bool
 	}{
 		{name: "Chinese web reader", language: "zh-Hans", want: "zh-Hans", reads: true},
-		{name: "traditional Chinese IM reader", channel: "wecom", chatType: "p2p", language: "zh-Hant", want: "zh-Hant", reads: true},
-		{name: "French IM reader", channel: "slack", chatType: "p2p", language: "fr", want: "fr", reads: true},
+		{name: "Chinese Slack reader", channel: "slack", chatType: "p2p", language: "zh-Hans", want: "zh-Hans", reads: true},
 		{name: "WeCom room ignores personal profile", channel: "wecom", chatType: "group", language: "zh-Hans", want: "en"},
 		{name: "unknown WeCom audience", channel: "wecom", language: "zh-Hans", want: "en"},
 		{name: "Lark room", channel: "lark", chatType: "group", language: "en", want: "zh-Hans"},

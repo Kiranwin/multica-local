@@ -5,9 +5,9 @@ import { RAIL_SPACES as SPACES, type RailSpaceId } from "../packages/core/paths/
 import { TestApiClient } from "./fixtures";
 
 // MUL-9942: a rail space tile is 48px wide and its label gets 44px at the
-// default font size. "Autopilot", "オートパイロット", "Automatización" and
-// friends were cut to "Autop…" there, so each language's `rail.*` label is a
-// short name that must fit whole; the full name stays in the tooltip. A
+// default font size. "Autopilot" and other longer labels were cut to "Autop…"
+// there, so each language's `rail.*` label is a short name that must fit
+// whole; the full name stays in the tooltip. A
 // selected tile sets its label in a heavier weight, so every tile is checked
 // while it is selected too. Larger Appearance font sizes are not covered: the
 // label grows with them and the tile does not.
@@ -56,8 +56,7 @@ test("app rail shows every space label whole, selected or not, in every language
       await context.addCookies([{ name: "multica-locale", value: locale, url: baseURL }]);
       if (index === 0) await page.goto(`/${workspace.slug}/issues`, { waitUntil: "domcontentloaded" });
       else await page.reload({ waitUntil: "domcontentloaded" });
-      // Several languages share a label ("Auto" in en, fr and es), so only
-      // the whole set of labels proves the page has switched to this one.
+      // The whole set of labels proves the page has switched to this locale.
       for (const space of SPACES) {
         await expect(tile(space), `${locale}: ${space} label`).toHaveText(railLabels[locale]![space], {
           timeout: 30000,

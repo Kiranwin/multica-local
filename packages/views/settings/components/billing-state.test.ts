@@ -285,7 +285,7 @@ describe("discountedMinorAmount", () => {
 describe("formatLaunchDiscountLabel", () => {
   it("uses Chinese zhe notation for clean discounts and falls back otherwise", () => {
     expect(formatLaunchDiscountLabel(30, "zh-Hans", "优惠 30%")).toBe("7 折");
-    expect(formatLaunchDiscountLabel(25, "zh-Hant", "優惠 25%")).toBe("7.5 折");
+    expect(formatLaunchDiscountLabel(25, "zh-Hans", "优惠 25%")).toBe("7.5 折");
     expect(formatLaunchDiscountLabel(33.33, "zh-Hans", "优惠 33.33%")).toBe("优惠 33.33%");
     expect(formatLaunchDiscountLabel(30, "en", "30% off")).toBe("30% off");
   });

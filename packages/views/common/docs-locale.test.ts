@@ -7,12 +7,8 @@ describe("docsLocalePrefix", () => {
     ["en", ""],
     [undefined, ""],
     ["zh-Hans", "/zh"],
-    ["zh-Hant", "/zh-Hant"],
-    ["ja", "/ja"],
-    ["ko", "/ko"],
-    ["fr", "/fr"],
-    ["pt-BR", "/pt-BR"],
-    ["pt", "/pt-BR"],
+    ["zh-Hant", "/zh"],
+    ["ja", ""],
   ])("maps %s to %j", (language, expected) => {
     expect(docsLocalePrefix(language)).toBe(expected);
   });
