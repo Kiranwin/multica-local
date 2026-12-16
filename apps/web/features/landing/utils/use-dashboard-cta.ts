@@ -10,13 +10,10 @@ import {
 import type { Workspace } from "@multica/core/types";
 
 /**
- * While the workspace list is in flight the CTA points at `/issues`, which the
- * proxy rewrites to the last workspace. That keeps the button working during
- * hydration without hiding or disabling it (which would flicker). A visitor
- * with no workspace history lands back on the landing page in that window and
- * can click again once the list resolves.
+ * While the workspace list is in flight, the proxy can resolve the last
+ * workspace from its cookie. Without one, /login resolves the destination.
  */
-const LOADING_FALLBACK_HREF = "/issues";
+const LOADING_FALLBACK_HREF = "/workbench";
 
 export function resolveDashboardCtaHref({
   isAuthenticated,

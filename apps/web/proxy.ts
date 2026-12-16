@@ -21,6 +21,7 @@ import { isOfficialMarketingHost } from "./lib/public-host";
 // needs to be rewritten to /{slug}/{route}/... so old bookmarks, deep links,
 // and post-revert-and-reapply users don't hit 404.
 const LEGACY_ROUTE_SEGMENTS = new Set([
+  "workbench",
   "issues",
   "projects",
   "agents",
@@ -183,7 +184,7 @@ function routeRequest(req: NextRequest): NextResponse {
     !isOfficialMarketingHost(req.nextUrl.hostname)
   ) {
     const url = req.nextUrl.clone();
-    url.pathname = `/${lastSlug}/issues`;
+    url.pathname = `/${lastSlug}/workbench`;
     return NextResponse.redirect(url);
   }
 

@@ -117,6 +117,19 @@ beforeEach(() => {
 });
 
 describe("WorkspaceLayout", () => {
+  it("preserves the requested issue, query and fragment through login", async () => {
+    state.user = null;
+    state.pathname = "/acme/issues/ACME-42";
+    const next = `${state.pathname}?view=mine#comment`;
+    window.history.replaceState(null, "", next);
+    try {
+      renderLayout();
+      await waitFor(() => expect(state.replace).toHaveBeenCalledWith(`/login?next=${encodeURIComponent(next)}`));
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("keeps loading instead of showing NoAccess when the initial list request fails", async () => {
     state.workspaceError = true;
     const { queryClient } = renderLayout();

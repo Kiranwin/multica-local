@@ -54,7 +54,6 @@ import { useAppForeground } from "../common/use-app-foreground";
 import { useRowMenu } from "../common/point-menu";
 import { useT } from "../i18n";
 import { AppLink, useIntentNavigate, useNavigation } from "../navigation";
-import { isDesktopShell } from "../platform/local-directory";
 import { AccountMenu } from "./account-menu";
 import { useAppShell } from "./app-shell-context";
 import { NewIssueButton, SearchButton } from "./global-actions";
@@ -407,7 +406,7 @@ export function AppRail({
   // Guests may use Workbench and their shared work, but cannot create issues
   // or navigate to the other spaces (MUL-9420).
   const guest = useIsGuest(wsId);
-  const showWorkbench = Boolean(wsId) && isDesktopShell();
+  const showWorkbench = Boolean(wsId);
   const workbenchLabel = t(($) => $.nav.workbench);
   const badges = useRailBadges(guest);
   const space = shell?.space ?? null;
@@ -494,7 +493,7 @@ export function AppRail({
           active={space === "workbench"}
         />
       )}
-      {showWorkbench && (
+      {showWorkbench && !guest && (
         <RailSpaceLink
           space="projectFiles"
           href={shell?.spaceHref("projectFiles", p.projectFiles()) ?? p.projectFiles()}

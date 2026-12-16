@@ -36,7 +36,6 @@ vi.mock("@multica/core/permissions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@multica/core/permissions")>()),
   useIsGuest: () => state.guest,
 }));
-vi.mock("../platform/local-directory", () => ({ isDesktopShell: () => state.desktop }));
 vi.mock("@multica/core/inbox/mutations", () => ({
   useMarkAllInboxRead: () => ({ mutate: state.markAllInboxRead }),
 }));
@@ -278,20 +277,21 @@ describe("AppRail Workbench", () => {
     renderRail();
     expect(link("/acme/workbench")).toHaveAttribute("aria-current", "page");
     expect(link("/acme/my-issues")).toBeInTheDocument();
-    for (const segment of ["issues", "agents", "docs", "chat", "autopilots"]) {
+    for (const segment of ["issues", "project-files", "agents", "docs", "chat", "autopilots"]) {
       expect(link(`/acme/${segment}`)).toBeNull();
     }
     expect(screen.queryByRole("button", { name: /^new issue$/i })).not.toBeInTheDocument();
   });
 
-  it("does not add a Workbench link to the web rail", () => {
+  it("shows Workbench above Work on the web rail", () => {
     renderRail();
-    expect(link("/acme/workbench")).toBeNull();
+    const spaces = Array.from(document.querySelectorAll("a[data-space]"), (el) => el.getAttribute("data-space"));
+    expect(spaces.slice(0, 3)).toEqual(["workbench", "projectFiles", "work"]);
   });
 });
 
 describe("AppRail project files", () => {
-  it("opens the desktop project files canvas and keeps the Projects entry active for selected projects", () => {
+  it("opens the desktop project files canvas and keeps the Project files entry active for selected projects", () => {
     state.desktop = true;
     const { push, visit } = renderRail();
     const tile = link("/acme/project-files")!;
@@ -302,9 +302,12 @@ describe("AppRail project files", () => {
     expect(link("/acme/issues")).not.toHaveAttribute("aria-current");
   });
 
-  it("does not expose the desktop canvas on the web rail", () => {
+  it.each([false, true])("uses the Projects folder tile for the canvas (desktop=%s)", (desktop) => {
+    state.desktop = desktop;
     renderRail();
-    expect(link("/acme/project-files")).toBeNull();
+    const tile = screen.getByRole("link", { name: "Projects" });
+    expect(tile).toHaveAttribute("href", "/acme/project-files");
+    expect(tile.querySelector("svg")).toHaveClass("icon-folder-kanban");
   });
 });
 

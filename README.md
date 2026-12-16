@@ -1,15 +1,10 @@
 ## Multica Local
 
-Multica Local freezes upstream at `225664c0` (`local-v1`). Further changes are maintained on `dev`. Install local builds manually. Desktop updates and bundled daemon auto-updates are disabled. The desktop identity is `Multica Local` with the `multica-local://` protocol. Build the matching web, server and desktop from the same release tag for browser sign-in and project version APIs.
+[Multica Local](https://github.com/Kiranwin/multica-local) is maintained on `main`, based on upstream `v0.16.0`. `local-v1` is a historical baseline, not a release. Web and desktop share Workbench. Browse submitted files and canvas history on the web; edit, submit and sync local files on desktop. Use the same version of web, server and desktop.
 
 Build a macOS Apple Silicon package with `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`. Artifacts are written to `apps/desktop/dist/local/`. On first launch, close Multica. The local app imports project data and desktop settings once, retaining the originals, and requires a new sign-in.
 
-This repository is mirrored at [Kiranwin/multica-local](https://github.com/Kiranwin/multica-local), where two workflows build release artifacts from `v*-local.*` tags:
-
-- `Multica Local Desktop Build` packages the macOS (Intel + Apple Silicon), Windows and Linux installers and attaches them to the tag's GitHub Release.
-- `Multica Local Docker Images` publishes `ghcr.io/kiranwin/multica-local-backend`, `-web` and `-collab` for `linux/amd64` and `linux/arm64`.
-
-Point the self-host stack at those images with `MULTICA_BACKEND_IMAGE`, `MULTICA_WEB_IMAGE`, `MULTICA_COLLAB_IMAGE` and `MULTICA_IMAGE_TAG` in `.env`, or run a build manually from **Actions → Run workflow**.
+**[Build and deploy](docs/local-release.md)** · [Actions](https://github.com/Kiranwin/multica-local/actions/workflows/local-release.yml) defaults to Docker only. Choose desktop for a specific OS and CPU. A `vX.Y.Z-local.N` tag builds a full release. Use the generated `docker-compose.local.yml` to pin all three images instead of pulling upstream `latest`.
 
 <div align="center">
 
@@ -330,7 +325,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow, worktree support, 
 troubleshooting. The iOS client lives in [`apps/mobile/`](apps/mobile/) — its
 [README](apps/mobile/README.md) covers building it onto your own device.
 
-The local baseline is frozen at `local-v1`. Maintain further local changes on `dev`.
+Desktop uses `multica-local://`. Desktop and its bundled daemon do not auto-update.
 
 ---
 

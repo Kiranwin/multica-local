@@ -1,15 +1,10 @@
 ## Multica Local
 
-Multica Local 的上游基线固定在 `225664c0`（`local-v1`），后续在 `dev` 独立维护。新版采用手动安装，桌面端和内置守护进程均已停用自动更新。客户端身份为 `Multica Local`，协议为 `multica-local://`。浏览器登录和项目版本 API 需要使用同一发布标签构建的 Web、服务端与桌面端。
+[Multica Local](https://github.com/Kiranwin/multica-local) 在 `main` 维护，基于上游 `v0.16.0`；`local-v1` 是历史基线，不是安装版本。Web 与桌面端共享工作台。网页浏览已提交的项目文件和历史画布，桌面端负责本地编辑、提交与同步。请使用同一版本的 Web、服务端和桌面端。
 
 macOS Apple Silicon 打包命令为 `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`，产物位于 `apps/desktop/dist/local/`。首次启动前退出 Multica，本地版会一次性复制项目数据和桌面配置，保留原始数据，并要求重新登录。
 
-仓库同时镜像到 [Kiranwin/multica-local](https://github.com/Kiranwin/multica-local)，推送 `v*-local.*` 标签后由两个工作流自动构建：
-
-- `Multica Local Desktop Build` 构建 macOS（Intel 与 Apple Silicon）、Windows 和 Linux 安装包，并上传到该标签的 GitHub Release。
-- `Multica Local Docker Images` 发布 `ghcr.io/kiranwin/multica-local-backend`、`-web` 和 `-collab`，覆盖 `linux/amd64` 与 `linux/arm64`。
-
-在 `.env` 中设置 `MULTICA_BACKEND_IMAGE`、`MULTICA_WEB_IMAGE`、`MULTICA_COLLAB_IMAGE` 和 `MULTICA_IMAGE_TAG` 即可让自托管栈使用这些镜像；也可以在 **Actions → Run workflow** 手动触发构建。
+**[打包与部署指南](docs/local-release.md)** · [Actions](https://github.com/Kiranwin/multica-local/actions/workflows/local-release.yml) 默认只打 Docker；选择 desktop 可独立构建指定平台和架构。正式版本由 `vX.Y.Z-local.N` 标签触发。使用产物中的 `docker-compose.local.yml` 锁定三个镜像，避免误用上游 `latest`。
 
 <div align="center">
 
@@ -313,7 +308,7 @@ make dev
 iOS 客户端在 [`apps/mobile/`](apps/mobile/)，怎么编译装到自己的设备上见它的
 [README](apps/mobile/README.md)。
 
-本地版基线固定在 `local-v1`，后续变更在 `dev` 独立维护。
+桌面端使用 `multica-local://` 协议。客户端和内置守护进程均停用自动更新。
 
 ---
 

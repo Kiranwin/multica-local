@@ -17,7 +17,7 @@ import { partitionAggregatedSearchResults } from "@multica/core/search/cancelled
 import type { SearchDocResult, SearchIssueResult, SearchProjectResult } from "@multica/core/types";
 import { useComposioAvailable } from "../common/use-composio-available";
 import { useT } from "../i18n";
-import { isDesktopShell } from "../platform/local-directory";
+import { GUEST_SECTIONS } from "../layout/guest-sections";
 import { useAgentCommandGroup, useAutopilotCommandGroup, useChatCommandGroup, useInboxCommandGroup, useProjectCommandGroup } from "./commands/context-commands";
 import { useGlobalCommands } from "./commands/global-commands";
 import { useIssueCommandGroup } from "./commands/issue-commands";
@@ -228,17 +228,16 @@ export function useRootModel(
   const frecency = useCommandFrecencyStore(selectCommandFrecencyEntries);
 
   const appsAvailable = useComposioAvailable();
-  const desktop = isDesktopShell();
   const navPages = useMemo<NavPage[]>(
     () =>
       NAV_PAGE_KEYS.filter((key) =>
-        (key !== "apps" || appsAvailable) && ((key !== "workbench" && key !== "projectFiles") || desktop),
+        (key !== "apps" || appsAvailable) && (!guest || GUEST_SECTIONS.has(WORKSPACE_PAGES[key].segment)),
       ).map((key) => ({
         key,
         label: tNav(($) => $.nav[WORKSPACE_PAGES[key].navKey]),
         keywords: PAGE_KEYWORDS[key],
       })),
-    [tNav, appsAvailable, desktop],
+    [tNav, appsAvailable, guest],
   );
 
   return useMemo<RootModel>(() => {

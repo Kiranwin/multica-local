@@ -47,6 +47,8 @@ protocols:
       - multica-local
 asarUnpack:
   - resources/**
+# afterSign can be skipped for unsigned builds; check the actual packed files first.
+afterPack: ./scripts/verify-mac-arch.mjs
 afterSign: ./scripts/verify-mac-release.mjs
 mac:
   # Electron 44 requires macOS 13 Ventura; declare it on every mac bundle.

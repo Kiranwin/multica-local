@@ -2,6 +2,14 @@
 node_modules
 .pnpm-store
 
+# Local workspace caches
+.alma-snapshots
+**/node_modules
+**/.next
+**/.turbo
+**/.source
+**/*.tsbuildinfo
+
 # Build outputs
 .next
 dist

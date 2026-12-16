@@ -1,5 +1,26 @@
 {
   "file_canvas": {
+    "submitted": {
+      "notice": "Read-only · Unsubmitted changes are only visible in the desktop app.",
+      "latest": "Latest",
+      "history": "Historical version",
+      "no_version": "No submitted versions. Submit a version from the desktop app to view it here.",
+      "versions_error": "Could not load submitted versions.",
+      "manifest_error": "Could not read the file list for this version.",
+      "canvas_error": "Could not read this canvas. You can still browse the files.",
+      "canvas_loading": "Loading canvas…",
+      "missing": "Not in this version",
+      "external": "Desktop reference only",
+      "download": "Download",
+      "downloading": "Downloading…",
+      "download_failed": "Download failed. Try again.",
+      "large_download": "To save a large file, use a browser that supports streaming to disk or open the desktop app.",
+      "root": "All files",
+      "more": "Show more",
+      "parent": "Parent folder",
+      "empty_note": "Empty note",
+      "cancel": "Cancel"
+    },
     "title": "Project files",
     "workspace_projects": "Workspace projects",
     "archived_projects": "Archived projects",

@@ -53,6 +53,7 @@ export type NavLabelKey =
   | "my_issues"
   | "issues"
   | "projects"
+  | "project_files"
   | "views"
   | "autopilots"
   | "agents"
@@ -104,7 +105,7 @@ export const WORKSPACE_PAGES: Record<WorkspacePageKey, WorkspacePage> = {
   myIssues: { segment: "my-issues", icon: "CircleUser", navKey: "my_issues" },
   issues: { segment: "issues", icon: "ListTodo", navKey: "issues" },
   projects: { segment: "projects", icon: "FolderKanban", navKey: "projects" },
-  projectFiles: { segment: "project-files", icon: "FolderKanban", navKey: "projects" },
+  projectFiles: { segment: "project-files", icon: "FolderKanban", navKey: "project_files" },
   views: { segment: "views", icon: "Layers", navKey: "views" },
   autopilots: { segment: "autopilots", icon: "Zap", navKey: "autopilots" },
   agents: { segment: "agents", icon: "Bot", navKey: "agents" },

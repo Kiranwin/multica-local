@@ -27,6 +27,7 @@ import {
   AppShellCanvasSkeleton,
   AppShellProvider,
   CompactNavSheet,
+  ProjectFilesPanel,
   GlobalShortcuts,
   NavigationProgress,
   ShellRouteDataPrefetch,
@@ -58,7 +59,6 @@ import type { AppMenuCommand } from "../../../shared/app-menu";
 import type { DaemonStatus } from "../../../shared/daemon-types";
 import type { TrayActiveTaskSummary } from "../../../shared/daemon-tray";
 import { DaemonPanel } from "./daemon-panel";
-import { ProjectFilesPanel } from "./project-files-panel";
 import { selectLocalDaemonTrayTasks } from "./tray-active-tasks";
 import { TabBar } from "./tab-bar";
 import { TabContent } from "./tab-content";
@@ -379,7 +379,7 @@ function DesktopAppMenuBridge({
           nav.push(p.issues());
           return;
         case "go-projects":
-          nav.push(p.projectFiles());
+          nav.push(p.projects());
           return;
         case "go-agents":
           if (!isGuest) nav.push(p.agents());

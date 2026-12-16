@@ -71,6 +71,7 @@ vi.mock("@multica/views/layout", () => ({
   RAIL_ICON_BUTTON_CLASS: "",
   AppShellProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   CompactNavSheet: () => null,
+  ProjectFilesPanel: () => null,
   GlobalShortcuts: () => null,
   NavigationProgress: () => null,
   ShellRouteDataPrefetch: ({ children }: { children: ReactNode }) => <>{children}</>,

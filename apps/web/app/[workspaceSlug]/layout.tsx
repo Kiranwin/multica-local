@@ -30,8 +30,11 @@ export default function WorkspaceLayout({
   // to /login. Without this, the layout renders null and the user sees a
   // blank page stuck on /{slug}/...
   useEffect(() => {
-    if (!isAuthLoading && !user) router.replace(paths.login());
-  }, [isAuthLoading, user, router]);
+    if (!isAuthLoading && !user) {
+      const next = pathname + window.location.search + window.location.hash;
+      router.replace(`${paths.login()}?next=${encodeURIComponent(next)}`);
+    }
+  }, [isAuthLoading, user, router, pathname]);
 
   // Hard onboarding gate. Authenticated user but onboarded_at NULL means
   // they bypassed /onboarding (typed the URL, deeplink, etc.). Redirect
@@ -78,7 +81,7 @@ export default function WorkspaceLayout({
 
   const loadingIndicator = <AppShellSkeleton />;
 
-  if (isAuthLoading) return loadingIndicator;
+  if (isAuthLoading || !user) return loadingIndicator;
   // Don't render children until workspace is resolved. useWorkspaceId()
   // throws when the list hasn't populated or the slug is unknown — gating
   // here makes that invariant hold for every descendant.

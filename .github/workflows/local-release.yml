@@ -1,0 +1,111 @@
+name: Multica Local
+run-name: Local · ${{ github.ref_name }} · ${{ inputs.target || (github.ref_type == 'tag' && 'release' || 'docker') }} · ${{ github.sha }}
+
+on:
+  push:
+    tags: ['v*-local.*']
+    branches: ['preview/local-*']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Build (manual runs never publish a GitHub Release)'
+        type: choice
+        options: [docker, desktop, all, verify]
+        default: docker
+      platform:
+        description: 'Desktop OS (ignored for Docker)'
+        type: choice
+        options: [all, mac, win, linux]
+        default: all
+      arch:
+        description: 'Desktop CPU (Docker always builds amd64 + arm64)'
+        type: choice
+        options: [both, arm64, x64]
+        default: both
+
+permissions:
+  contents: read
+concurrency:
+  group: local-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      target: ${{ steps.plan.outputs.target }}
+      prefix: ${{ steps.plan.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Validate release coordinates
+        id: plan
+        env:
+          BUILD_TARGET: ${{ inputs.target }}
+        run: node scripts/local-release.mjs
+      - run: node --test scripts/local-release.test.mjs
+      - name: Refuse to replace an existing release
+        if: steps.plan.outputs.target == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo '::error::Release already exists. Increment the Local version.'
+            exit 1
+          fi
+
+  docker:
+    needs: prepare
+    if: needs.prepare.outputs.target != 'verify' && needs.prepare.outputs.target != 'desktop'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/local-docker-build.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      prefix: ${{ needs.prepare.outputs.prefix }}
+
+  desktop:
+    needs: prepare
+    if: needs.prepare.outputs.target != 'verify' && needs.prepare.outputs.target != 'docker'
+    uses: ./.github/workflows/local-desktop-build.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      platform: ${{ inputs.platform || 'all' }}
+      arch: ${{ inputs.arch || 'both' }}
+
+  publish:
+    needs: [prepare, docker, desktop]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.prepare.outputs.target == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: installers-*
+          path: installers
+      - uses: actions/download-artifact@v5
+        with:
+          name: docker-manifests
+          path: images
+      - name: Verify inventory and generate checksums
+        run: node scripts/local-release.mjs collect
+      - name: Publish only the validated tag and asset set
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$(git rev-parse HEAD)"
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --prerelease \
+            --title "Multica Local $GITHUB_REF_NAME" --notes-file release-notes.md
