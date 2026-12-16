@@ -498,8 +498,8 @@ export function AppRail({
           space="projectFiles"
           href={shell?.spaceHref("projectFiles", p.projectFiles()) ?? p.projectFiles()}
           icon={routeIconForPath(p.projectFiles())}
-          label={t(($) => $.nav.project_files)}
-          fullLabel={t(($) => $.nav.project_files)}
+          label={t(($) => $.nav.projects)}
+          fullLabel={t(($) => $.nav.projects)}
           active={space === "projectFiles"}
         />
       )}

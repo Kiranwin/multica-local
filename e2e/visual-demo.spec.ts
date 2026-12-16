@@ -178,7 +178,10 @@ test("Chinese workbench and submitted project canvas — desktop and mobile", as
 
   // Navigate only after the workbench inspection; load committed history and its canvas.
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("link", { name: "项目文件", exact: true }).click();
+  const projectsTile = page.locator('[data-space="projectFiles"]');
+  await expect(projectsTile).toHaveAccessibleName("项目");
+  await expect(projectsTile.locator("svg.icon-folder-kanban")).toBeVisible();
+  await projectsTile.click();
   await expect(page.getByRole("region", { name: "画布" })).toBeVisible({ timeout: 60000 });
   await expect(page.getByText("中文设计说明")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "项目版本" })).toBeVisible();

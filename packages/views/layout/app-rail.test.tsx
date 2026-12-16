@@ -302,9 +302,12 @@ describe("AppRail project files", () => {
     expect(link("/acme/issues")).not.toHaveAttribute("aria-current");
   });
 
-  it("labels Project files separately from Projects on the web rail", () => {
+  it.each([false, true])("uses the Projects folder tile for the canvas (desktop=%s)", (desktop) => {
+    state.desktop = desktop;
     renderRail();
-    expect(screen.getByRole("link", { name: "Project files" })).toHaveAttribute("href", "/acme/project-files");
+    const tile = screen.getByRole("link", { name: "Projects" });
+    expect(tile).toHaveAttribute("href", "/acme/project-files");
+    expect(tile.querySelector("svg")).toHaveClass("icon-folder-kanban");
   });
 });
 
