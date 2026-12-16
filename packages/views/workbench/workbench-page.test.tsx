@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentProps } from "react";
 import { I18nProvider } from "@multica/core/i18n/react";
-import { RESOURCES } from "@multica/views/locales";
+import { RESOURCES } from "../locales";
+import { workbenchDateKey } from "./workbench-model";
 import { WorkbenchPage } from "./workbench-page";
 
 const fixture = vi.hoisted(() => ({
@@ -19,7 +20,7 @@ vi.mock("@multica/core/paths", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@multica/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace(fixture.workspace) };
 });
-vi.mock("@multica/views/navigation", () => ({ AppLink: (props: ComponentProps<"a">) => <a {...props} /> }));
+vi.mock("../navigation", () => ({ AppLink: (props: ComponentProps<"a">) => <a {...props} /> }));
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -40,7 +41,7 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-describe("desktop Workbench", () => {
+describe("Workbench", () => {
   it("uses assigned work, ignores archived projects and shows deadlines for the selected day", async () => {
     const today = new Date();
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() === 1 ? 2 : 1);
@@ -76,6 +77,22 @@ describe("desktop Workbench", () => {
     expect(within(screen.getByText("Open issues", { selector: "dt" }).parentElement!).getByText("—")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("No open issues assigned to you.")).toBeInTheDocument();
+  });
+
+  it("preserves available deadlines when the other source fails", async () => {
+    const now = new Date();
+    const due = workbenchDateKey(now);
+    fixture.listProjects.mockRejectedValueOnce(new Error("Offline"));
+    fixture.listIssues.mockResolvedValue({ issues: [
+      { id: "1", identifier: "BENCH-1", title: "Due today", assignee_type: "member", assignee_id: fixture.user.id, due_date: due },
+      { id: "2", identifier: "BENCH-2", title: "Past due", assignee_type: "member", assignee_id: fixture.user.id, due_date: "2000-01-01" },
+    ] });
+    mount();
+    const calendar = within(screen.getByRole("region", { name: "Calendar" }));
+    expect(await calendar.findByText("Some deadlines could not be loaded.")).toBeInTheDocument();
+    expect(await calendar.findByRole("link", { name: /Due today/ })).toBeInTheDocument();
+    expect(calendar.queryByText("Past due")).toBeNull();
+    expect(within(screen.getByText("Overdue", { selector: "dt" }).parentElement!).getByText("1")).toBeInTheDocument();
   });
 
   it("keeps a note after remount but does not carry it to a different workspace or account", () => {

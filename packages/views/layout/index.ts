@@ -4,6 +4,7 @@ export { AppBottomBar } from "./bottom-bar";
 export { AppShellProvider, useAppShell } from "./app-shell-context";
 export { CompactNavSheet } from "./compact-nav-sheet";
 export { ShellRouteDataPrefetch } from "./route-data-prefetch";
+export { ProjectFilesPanel } from "./panels/project-files-panel";
 export { SpacePanel } from "./space-panel";
 export {
   CollectionCreateButton,

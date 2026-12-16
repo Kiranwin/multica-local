@@ -1,5 +1,26 @@
 {
   "file_canvas": {
+    "submitted": {
+      "notice": "只读 · 未提交的本地更改仅在桌面端可见。",
+      "latest": "最新",
+      "history": "历史版本",
+      "no_version": "暂无已提交的版本。在桌面端提交版本后，即可在这里查看。",
+      "versions_error": "无法加载已提交的版本。",
+      "manifest_error": "无法读取此版本的文件列表。",
+      "canvas_error": "无法读取画布，仍可浏览文件。",
+      "canvas_loading": "正在加载画布…",
+      "missing": "此版本中不存在",
+      "external": "仅限桌面端的外部引用",
+      "download": "下载",
+      "downloading": "正在下载…",
+      "download_failed": "下载失败，请重试。",
+      "large_download": "请使用支持直接写入磁盘的浏览器或桌面端下载大文件。",
+      "root": "全部文件",
+      "more": "显示更多",
+      "parent": "上级文件夹",
+      "empty_note": "空白笔记",
+      "cancel": "取消"
+    },
     "title": "项目文件",
     "workspace_projects": "工作区项目",
     "archived_projects": "已归档项目",

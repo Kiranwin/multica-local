@@ -10,6 +10,7 @@ import {
   useHasOnboarded,
 } from "@multica/core/paths";
 import { useWorkspaceList } from "@multica/core/workspace";
+import { GUEST_SECTIONS } from "./guest-sections";
 import { useIsGuest } from "@multica/core/permissions";
 import { useRecentIssuesStore } from "@multica/core/issues/stores";
 import { useRecentVisitsStore } from "@multica/core/command-bar";
@@ -40,10 +41,6 @@ import { useNavigation } from "../navigation";
  * from "slug not found". Otherwise users could see a transient redirect
  * before their workspace list arrives.
  */
-// The workspace sections a guest (MUL-9420) may open; every other section is
-// about agents or workspace administration, which the server refuses it.
-const GUEST_SECTIONS = new Set(["inbox", "my-issues", "issues", "projects", "settings"]);
-
 export function useDashboardGuard() {
   const { pathname, replace } = useNavigation();
   const user = useAuthStore((s) => s.user);

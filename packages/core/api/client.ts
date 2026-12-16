@@ -655,6 +655,8 @@ import {
   PluginInvocationListSchema,
   PluginMCPToolListSchema,
   ListProjectVersionsResponseSchema,
+  ProjectManifestSchema,
+  type ProjectManifest,
   PluginInstallationSchema,
   PluginPreviewSchema,
   WorkspaceMcpServerListSchema,
@@ -5265,12 +5267,29 @@ export class ApiClient {
     return res.blob();
   }
 
-  async listProjectVersions(projectId: string, entryId?: string): Promise<{ versions: import("./schemas").ProjectVersion[] }> {
+  async listProjectVersions(projectId: string, entryId?: string, signal?: AbortSignal): Promise<{ versions: import("./schemas").ProjectVersion[] }> {
     const query = entryId ? `?${new URLSearchParams({ entry: entryId })}` : "";
-    const raw = await this.fetch<unknown>(`/api/projects/${projectId}/versions${query}`);
+    const raw = await this.fetch<unknown>(`/api/projects/${encodeURIComponent(projectId)}/versions${query}`, { signal, cache: "no-store" });
     return parseWithFallback(raw, ListProjectVersionsResponseSchema, { versions: [] }, {
       endpoint: "GET /api/projects/:id/versions",
     });
+  }
+
+  async getProjectVersion(projectId: string, commit: string, signal?: AbortSignal): Promise<ProjectManifest> {
+    const path = `/api/projects/${encodeURIComponent(projectId)}/versions/${encodeURIComponent(commit)}`;
+    const raw = await this.fetch<unknown>(path, { signal, cache: "no-store" });
+    const manifest = parseWithFallback<ProjectManifest | null>(raw, ProjectManifestSchema, null, {
+      endpoint: "GET /api/projects/:id/versions/:commit",
+    });
+    if (!manifest) throw new Error("Invalid project manifest");
+    return manifest;
+  }
+
+  // Preserve the stream: a submitted file can be several GiB and the server
+  // doesn't support range requests. Callers must bound previews or pipe to disk.
+  getProjectVersionFile(projectId: string, commit: string, entryId: string, signal?: AbortSignal): Promise<Response> {
+    const path = `/api/projects/${encodeURIComponent(projectId)}/versions/${encodeURIComponent(commit)}/files/${encodeURIComponent(entryId)}`;
+    return this.fetchRaw(path, { signal, cache: "no-store" });
   }
 
   // Projects

@@ -451,6 +451,17 @@ describe("SearchCommand", () => {
       seed(memberListOptions("ws-test"), [{ ...makeMember(ME, "Me Myself", "me@example.com"), role: "guest" }]);
     });
 
+    it("offers guests Workbench and Projects but not Project files", async () => {
+      const user = userEvent.setup();
+      renderSearch();
+      await user.type(input(), "Workbench");
+      await waitFor(() => expect(renderedValues()).toContain("page:workbench"));
+      await user.clear(input());
+      await user.type(input(), "Project");
+      await waitFor(() => expect(renderedValues()).toContain("page:projects"));
+      expect(renderedValues()).not.toContain("page:projectFiles");
+    });
+
     it("offers no New issue on an empty query", () => {
       renderSearch();
 
@@ -527,7 +538,7 @@ describe("SearchCommand", () => {
       for (const [key, page] of Object.entries(WORKSPACE_PAGES)) {
         await user.clear(input());
         await user.type(input(), enLayout.nav[page.navKey]);
-        await waitFor(() => expect(renderedValues().includes(`page:${key}`)).toBe(key !== "workbench" && key !== "projectFiles"));
+        await waitFor(() => expect(renderedValues()).toContain(`page:${key}`));
       }
     });
 

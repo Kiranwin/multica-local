@@ -34,6 +34,7 @@
     "./autopilots/components": "./autopilots/components/index.ts",
     "./modals/registry": "./modals/registry.tsx",
     "./modals/create-issue": "./modals/create-issue.tsx",
+    "./workbench": "./workbench/workbench-page.tsx",
     "./my-issues": "./my-issues/index.ts",
     "./skills": "./skills/index.ts",
     "./apps": "./apps/index.ts",

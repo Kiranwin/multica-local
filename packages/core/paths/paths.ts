@@ -60,7 +60,7 @@ export function isMyAgentsSearch(searchParams: URLSearchParams): boolean {
 function workspaceScoped(slug: string) {
   const ws = `/${encode(slug)}`;
   return {
-    root: () => `${ws}/issues`,
+    root: () => `${ws}/workbench`,
     workbench: () => `${ws}/workbench`,
     usage: () => `${ws}/usage`,
     issues: () => `${ws}/issues`,
