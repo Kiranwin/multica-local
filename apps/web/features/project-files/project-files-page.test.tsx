@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProjectFilesPage } from "./project-files-page";
 import { canvasPath } from "./snapshot";
@@ -43,8 +43,8 @@ afterEach(() => {
 it("selects an active project, renders persisted lines and opens a renamed file by ID; switching commits aborts the old preview", async () => {
   api.listProjectVersions.mockResolvedValue({ versions });
   api.getProjectVersion.mockResolvedValueOnce({ entries: [
-    { id: "canvas", path: canvasPath, size: canvas.length }, { id: "readme", path: "after.txt", size: 12 },
-  ] }).mockResolvedValueOnce({ entries: [{ id: "readme", path: "older.txt", size: 4 }] });
+    { id: "canvas", path: canvasPath, size: canvas.length, directory: false }, { id: "readme", path: "after.txt", size: 12, directory: false },
+  ] }).mockResolvedValueOnce({ entries: [{ id: "readme", path: "older.txt", size: 4, directory: false }] });
   api.getProjectVersionFile.mockResolvedValueOnce(new Response(canvas)).mockImplementationOnce(() => new Promise(() => {}))
     .mockResolvedValueOnce(new Response("past"));
   const page = mount();
@@ -53,7 +53,7 @@ it("selects an active project, renders persisted lines and opens a renamed file 
   expect(screen.getByText(strings.submitted.notice)).toBeInTheDocument();
   expect(api.getProjectVersionFile).toHaveBeenCalledTimes(1);
   expect(api.getProjectVersionFile).toHaveBeenCalledWith("p", versions[0]!.commit, "canvas", expect.anything());
-  fireEvent.click(screen.getByTitle("after.txt", { selector: 'button[class*="size-full"]' }));
+  fireEvent.click(within(screen.getByRole("region", { name: strings.canvas })).getByTitle("after.txt"));
   await waitFor(() => expect(api.getProjectVersionFile).toHaveBeenCalledTimes(2));
   const signal = api.getProjectVersionFile.mock.calls[1]![3];
   expect(signal.aborted).toBe(false);
@@ -67,6 +67,19 @@ it("selects an active project, renders persisted lines and opens a renamed file 
   fireEvent.click(screen.getByTitle("older.txt"));
   expect(await screen.findByText("past")).toBeInTheDocument();
   expect(api.getProjectVersionFile).toHaveBeenLastCalledWith("p", versions[1]!.commit, "readme", expect.anything());
+});
+
+it("does not buffer a large image for preview or download without a disk picker", async () => {
+  api.listProjectVersions.mockResolvedValue({ versions });
+  api.getProjectVersion.mockResolvedValue({ entries: [
+    { id: "photo", path: "huge.png", size: 2 ** 30, directory: false },
+  ] });
+  mount("p");
+  fireEvent.click(await screen.findByTitle("huge.png"));
+  expect(screen.getByText(strings.preview_status.too_large)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: strings.submitted.download }));
+  expect(await screen.findByText(strings.submitted.large_download)).toBeInTheDocument();
+  expect(api.getProjectVersionFile).not.toHaveBeenCalled();
 });
 
 it("never silently substitutes a different project for an unavailable route", async () => {

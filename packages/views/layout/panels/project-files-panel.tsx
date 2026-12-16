@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
+import { useIsGuest } from "@multica/core/permissions";
 import { isProjectArchived, projectListOptions } from "@multica/core/projects";
 import { FolderKanban } from "@multica/ui/icons";
 import { Button } from "@multica/ui/components/ui/button";
@@ -14,7 +15,9 @@ export function ProjectFilesPanel() {
   const { pathname } = useNavigation();
   const { t } = useT("layout");
   const { t: project } = useT("projects");
-  const query = useQuery({ ...projectListOptions(workspace?.id ?? ""), enabled: !!workspace });
+  const guest = useIsGuest(workspace?.id);
+  const query = useQuery({ ...projectListOptions(workspace?.id ?? ""), enabled: !!workspace && !guest });
+  if (!workspace || guest) return null;
   const projects = query.data;
   const active = projects?.filter((item) => !isProjectArchived(item)) ?? [];
   const archived = projects?.filter(isProjectArchived) ?? [];

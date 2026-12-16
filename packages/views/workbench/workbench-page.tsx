@@ -123,7 +123,7 @@ function LocalNote({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     function syncNote(event: StorageEvent) {
       if (event.key !== storageKey && event.key !== null) return;
-      if (event.storageArea === window.sessionStorage) return;
+      if (event.storageArea !== window.localStorage) return;
       setNote(event.newValue ?? "");
       setSaveFailed(false);
     }

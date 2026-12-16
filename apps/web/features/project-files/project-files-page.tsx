@@ -60,6 +60,8 @@ function SubmittedVersions({ scope, title }: { scope: ProjectScope; title: strin
     queryKey: ["project-versions", scope],
     queryFn: ({ signal }) => api.listProjectVersions(scope.projectId, undefined, signal),
     staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
     refetchInterval: 60_000,
     retry: 1,
   });

@@ -22,6 +22,7 @@ export function workbenchOverview(issues: Issue[], projects: Project[], today: s
   };
 }
 
+// Preserve notes saved by desktop before the page was shared with web.
 export function workbenchNoteKey(workspaceId: string, userId: string): string {
   return `multica:desktop:workbench-note:${encodeURIComponent(workspaceId)}:${encodeURIComponent(userId)}`;
 }

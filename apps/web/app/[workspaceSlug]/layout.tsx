@@ -81,7 +81,7 @@ export default function WorkspaceLayout({
 
   const loadingIndicator = <AppShellSkeleton />;
 
-  if (isAuthLoading) return loadingIndicator;
+  if (isAuthLoading || !user) return loadingIndicator;
   // Don't render children until workspace is resolved. useWorkspaceId()
   // throws when the list hasn't populated or the slug is unknown — gating
   // here makes that invariant hold for every descendant.

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@multica/ui/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@multica/ui/components/ui/dialog";
@@ -39,7 +39,7 @@ export function CanvasViewer({ snapshot, index, title, open }: CanvasProps) {
   if (!cards.length) return <Status>{t(($) => $.file_canvas.canvas_view.empty_canvas)}</Status>;
 
   return <Viewport rects={rects}>
-    <svg aria-hidden="true" className="pointer-events-none absolute overflow-visible" width="1" height="1">
+    <svg aria-hidden="true" className="pointer-events-none absolute top-0 left-0 overflow-visible" width="1" height="1">
       {lines.map((line) => <path key={line.id} d={line.path} vectorEffect="non-scaling-stroke" fill="none"
         className="stroke-muted-foreground/70" strokeWidth={1.5} strokeDasharray={line.style === "dashed" ? "7 5" : undefined} />)}
     </svg>
@@ -48,7 +48,7 @@ export function CanvasViewer({ snapshot, index, title, open }: CanvasProps) {
     {cards.map((card) => {
       const rect = rects.get(card.id)!;
       const color = cardColor(card.color);
-      return <div key={card.id} className="absolute overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm focus-within:ring-2 focus-within:ring-ring"
+      return <div key={card.id} className="absolute overflow-hidden rounded-lg border bg-card text-card-foreground shadow-surface focus-within:ring-2 focus-within:ring-ring"
         style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height, borderColor: color,
           backgroundColor: color ? `color-mix(in srgb, ${color} 14%, var(--card))` : undefined }}>
         <CardBody card={card} title={title} open={open} byId={index.byId} />
@@ -108,33 +108,29 @@ function Viewport({ rects, children }: { rects: Map<string, Rect>; children: Rea
   const surface = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; view: CanvasViewport } | null>(null);
   const [view, setView] = useState<CanvasViewport>({ x: 0, y: 0, zoom: 1 });
-  const fit = () => {
+  const fit = useCallback(() => {
     const node = surface.current;
     if (!node) return;
     const next = fitViewport(rects.values(), node.clientWidth, node.clientHeight);
     if (next) setView(next);
-  };
+  }, [rects]);
   useLayoutEffect(() => {
     const node = surface.current!;
-    function resize() {
-      const next = fitViewport(rects.values(), node.clientWidth, node.clientHeight);
-      if (next) setView(next);
-    }
     function wheel(event: WheelEvent) {
       event.preventDefault();
       const box = node.getBoundingClientRect();
       const anchor = { x: event.clientX - box.left, y: event.clientY - box.top };
       setView((prev) => zoomAt(prev, anchor, prev.zoom * Math.exp(-event.deltaY * 0.002)));
     }
-    resize();
-    const observer = new ResizeObserver(resize);
+    fit();
+    const observer = new ResizeObserver(fit);
     observer.observe(node);
     node.addEventListener("wheel", wheel, { passive: false });
     return () => {
       observer.disconnect();
       node.removeEventListener("wheel", wheel);
     };
-  }, [rects]);
+  }, [fit]);
   function zoom(factor: number) {
     const node = surface.current!;
     setView(zoomAt(view, { x: node.clientWidth / 2, y: node.clientHeight / 2 }, view.zoom * factor));
@@ -161,7 +157,7 @@ function Viewport({ rects, children }: { rects: Map<string, Rect>; children: Rea
         setView({ ...view, x: view.x + (event.key === "ArrowLeft" ? 60 : event.key === "ArrowRight" ? -60 : 0),
           y: view.y + (event.key === "ArrowUp" ? 60 : event.key === "ArrowDown" ? -60 : 0) });
       }}>
-      <div className="absolute origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>{children}</div>
+      <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>{children}</div>
     </div>
     <div className="flex shrink-0 items-center justify-center gap-1 border-t bg-background p-1">
       <Button size="icon-sm" variant="ghost" onClick={() => zoom(0.8)} aria-label={t(($) => $.file_canvas.zoom_out)}><Minus /></Button>

@@ -58,7 +58,7 @@ export function SnapshotBrowser({ snapshot, title }: { snapshot: Snapshot; title
       <Button variant={!showFiles && !file ? "secondary" : "ghost"} size="sm" onClick={showCanvas}>
         <LayoutGrid />{t(($) => $.file_canvas.canvas)}
       </Button>
-      {file && <Button className="min-w-0" variant={showFiles ? "ghost" : "secondary"} size="sm" onClick={() => setShowFiles(false)}>
+      {file && <Button className="min-w-0 shrink" variant={showFiles ? "ghost" : "secondary"} size="sm" onClick={() => setShowFiles(false)}>
         <FileText /><span className="truncate">{basename(file.path)}</span>
       </Button>}
     </div>

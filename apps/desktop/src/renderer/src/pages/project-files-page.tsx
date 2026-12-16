@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { useAuthStore } from "@multica/core/auth";
+import { useCurrentMember } from "@multica/core/permissions";
 import { useWorkspaceId } from "@multica/core/hooks";
 import { useWorkspacePaths } from "@multica/core/paths";
 import { isProjectArchived, projectListOptions } from "@multica/core/projects";
@@ -12,11 +12,22 @@ import { ProjectFileWorkspace } from "../components/project-file-workspace";
 
 export function ProjectFilesPage() {
   const workspaceId = useWorkspaceId();
-  const userId = useAuthStore((state) => state.user?.id);
+  const { userId, role, isLoading } = useCurrentMember(workspaceId);
   const { id } = useParams();
   const paths = useWorkspacePaths();
   const { t } = useT("projects");
-  const projects = useQuery({ ...projectListOptions(workspaceId), enabled: Boolean(workspaceId && userId) });
+  const allowed = !!role && role !== "guest";
+  const projects = useQuery({ ...projectListOptions(workspaceId), enabled: allowed });
+
+  // Restored tabs can outlive a role change. Never mount the local canvas for guests.
+  if (!allowed) {
+    return isLoading ? <p role="status">{t(($) => $.file_canvas.loading_projects)}</p> : (
+      <div className="m-auto space-y-2 text-center text-body">
+        <p>{t(($) => $.file_canvas.project_unavailable)}</p>
+        <AppLink href={paths.projects()} className="underline">{t(($) => $.file_canvas.workspace_projects)}</AppLink>
+      </div>
+    );
+  }
   const project = id
     ? projects.data?.find((item) => item.id === id)
     : projects.data?.find((item) => !isProjectArchived(item)) ?? projects.data?.[0];
