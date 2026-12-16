@@ -44,7 +44,7 @@ export function CanvasViewer({ snapshot, index, title, open }: CanvasProps) {
         className="stroke-muted-foreground/70" strokeWidth={1.5} strokeDasharray={line.style === "dashed" ? "7 5" : undefined} />)}
     </svg>
     {lines.map(({ id, label, midpoint }) => label && <span key={id} style={{ left: midpoint.x, top: midpoint.y }}
-      className="absolute max-w-48 -translate-x-1/2 -translate-y-1/2 truncate rounded-md border bg-background px-2 py-0.5 text-caption text-muted-foreground" title={label}>{label}</span>)}
+      className="absolute z-10 max-w-48 -translate-x-1/2 -translate-y-1/2 truncate rounded-md border bg-background px-2 py-0.5 text-caption text-muted-foreground shadow-surface" title={label}>{label}</span>)}
     {cards.map((card) => {
       const rect = rects.get(card.id)!;
       const color = cardColor(card.color);
