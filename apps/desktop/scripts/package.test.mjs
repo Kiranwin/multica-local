@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,13 +7,13 @@ import { afterEach, describe, it, expect } from "vitest";
 import {
   builderArgsForTarget,
   deriveVersion,
-  DESCRIBE_ARGS,
   envWithLocalBins,
-  normalizeGitVersion,
   parsePackageArgs,
   resolveBuildMatrix,
   stripLeadingSeparator,
 } from "./package.mjs";
+import { DESCRIBE_ARGS, localVersion, normalizeGitVersion } from "./desktop-version.mjs";
+import { version as desktopVersion } from "../package.json";
 
 describe("normalizeGitVersion", () => {
   it("returns null for empty / nullish input", () => {
@@ -43,44 +44,17 @@ describe("normalizeGitVersion", () => {
     expect(normalizeGitVersion("v1.0.0-rc.2")).toBe("1.0.0-rc.2");
   });
 
-  it("falls back to 0.0.0-g<hash> when no tags are reachable", () => {
-    // `git describe --tags --always` returns just the short commit hash
-    // when there are no tags in the history at all. A hash that begins with
-    // a digit (e.g. "2f24057b") is still not valid semver and must fall
-    // through — otherwise electron-updater rejects it on launch. The `g`
-    // prefix mirrors git describe's own `g<hash>` shorthand and keeps the
-    // pre-release identifier a single alphanumeric token.
-    expect(normalizeGitVersion("f1415e96")).toBe("0.0.0-gf1415e96");
-    expect(normalizeGitVersion("abc1234")).toBe("0.0.0-gabc1234");
-    expect(normalizeGitVersion("2f24057b")).toBe("0.0.0-g2f24057b");
+  it.each([
+    ["f1415e96", "f1415e96"],
+    ["2f24057b", "2f24057b"],
+    ["0123456", "g0123456"],
+    ["abcdef0-dirty", "abcdef0-dirty"],
+  ])("tracks untagged revision %s on the supplied base version", (raw, revision) => {
+    expect(normalizeGitVersion(raw, "0.16.0-local.2")).toBe(`0.16.0-local.2-dev.${revision}`);
   });
 
-  it("degrades a non-semver tag prefix that slips past the --match filter", () => {
-    // `git describe` is invoked with `--match 'v[0-9]*'` so a release-train
-    // tag like `release_iteration/…` is never the nearest match; the version
-    // resolves to the `vX.Y.Z-N-g<hash>` shape instead. If that filter ever
-    // regresses, the describe output carries the non-semver tag verbatim and
-    // must NOT be passed through as a version — it has no `major.minor.patch`
-    // prefix, so it degrades to the `0.0.0-g<hash>` fallback rather than
-    // producing something electron-updater would choke on.
-    expect(
-      normalizeGitVersion("release_iteration/Sprint_0705-3-g9adfcd4d8"),
-    ).toBe("0.0.0-grelease_iteration/Sprint_0705-3-g9adfcd4d8");
-    // With the filter in place the real input is well-formed and passes through.
-    expect(normalizeGitVersion("v0.3.35-38-g9adfcd4d8")).toBe(
-      "0.3.35-38-g9adfcd4d8",
-    );
-  });
-
-  it("prefixes an all-digit hash so the pre-release is valid semver", () => {
-    // A short hash that is all decimal digits with a leading zero would
-    // produce `0.0.0-0123456` — a numeric pre-release identifier must not
-    // have a leading zero, so that value is invalid semver and
-    // electron-updater would throw on the no-tag builds this fallback
-    // exists to protect. The `g` prefix makes it a single alphanumeric
-    // identifier, which is always valid.
-    expect(normalizeGitVersion("0123456")).toBe("0.0.0-g0123456");
-    expect(normalizeGitVersion("04567")).toBe("0.0.0-g04567");
+  it("rejects unrelated tag names", () => {
+    expect(normalizeGitVersion("release_iteration/Sprint_0705-3-g9adfcd4d8", desktopVersion)).toBeNull();
   });
 });
 
@@ -144,9 +118,18 @@ describe("deriveVersion (real git describe)", () => {
     expect(version).not.toMatch(/^0\.0\.0/);
   });
 
-  it("falls back to 0.0.0-g<hash> when no semver tag is reachable", () => {
+  it("uses the desktop manifest and HEAD without a reachable numeric tag", () => {
+    const { dir, run } = initRepo();
+    run("tag", "release_iteration/Sprint_0705");
+    const hash = run("rev-parse", "--short", "HEAD").trim();
+    const expected = `${desktopVersion}-dev.${/^0\d+$/.test(hash) ? "g" : ""}${hash}`;
+    expect(deriveVersion(dir)).toBe(expected);
+    expect(localVersion(dir, desktopVersion)).toBe(expected);
+  });
+
+  it("keeps the manifest version if git is unavailable", () => {
     const { dir } = initRepo();
-    expect(deriveVersion(dir)).toMatch(/^0\.0\.0-g[0-9a-f]+$/);
+    expect(deriveVersion(join(dir, "missing"))).toBe(desktopVersion);
   });
 });
 

@@ -33,7 +33,8 @@ for (const [platform, arch, goos, goarch, foreignCaller] of [
         mkdirSync(bin);
         mkdirSync(join(root, "server"));
         mkdirSync(caller);
-        for (const name of ["bundle-cli.mjs", "package.mjs"]) {
+        writeFileSync(join(scripts, "..", "package.json"), JSON.stringify({ version: "1.2.3-local.1" }));
+        for (const name of ["bundle-cli.mjs", "package.mjs", "desktop-version.mjs"]) {
           copyFileSync(join(scriptDir, name), join(scripts, name));
         }
         fakeExecutable(join(bin, "git"), `
@@ -55,14 +56,15 @@ else if (args[0] === "build") {
 } else process.exit(2);
 `);
         fakeExecutable(join(bin, "codesign"), "process.exit(0);\n");
+        const version = foreignCaller ? "0.16.0-local.2-dev.abcdef0" : undefined;
         execFileSync(process.execPath, [join(scripts, "bundle-cli.mjs"), "--target-platform", platform, "--target-arch", arch], {
           cwd: foreignCaller ? caller : root,
-          env: { PATH: bin, HOME: root, TEST_SOURCE_ROOT: realpathSync(root), TEST_BUILD_RECORD: record, TEST_MISSING_REVISION: String(missingRevision) },
+          env: { PATH: bin, HOME: root, MULTICA_DESKTOP_VERSION: version, TEST_SOURCE_ROOT: realpathSync(root), TEST_BUILD_RECORD: record, TEST_MISSING_REVISION: String(missingRevision) },
           stdio: "pipe",
         });
         const build = JSON.parse(readFileSync(record, "utf8"));
         const flags = build.args[build.args.indexOf("-ldflags") + 1].split(" ");
-        assert.ok(flags.includes("main.version=9.9.9"));
+        assert.ok(flags.includes(`main.version=${version ?? "9.9.9"}`));
         assert.ok(flags.includes("main.commit=abc1234"));
         assert.ok(flags.includes(`main.buildCommit=${missingRevision ? "unknown" : fullRevision}`));
         assert.equal(build.goos, goos);
